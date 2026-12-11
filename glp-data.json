@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-10T01:28:01.754Z",
+  "updated": "2026-12-11T04:21:46.390Z",
   "eco": {
     "period": "JUL 15- AGO 14 DE 2026",
     "interior": 961.5011979314163,
@@ -33,7 +33,7 @@
     }
   },
   "part": {
-    "corte": "2025-06",
+    "corte": "2026-10",
     "serie": [
       {
         "anio": 2017,
@@ -70,13 +70,13 @@
       },
       {
         "anio": 2020,
-        "kt": 645.5,
-        "grupo": 92.1,
-        "matriz": 83.2,
-        "ecoNac": 83.2,
+        "kt": 646.1,
+        "grupo": 92,
+        "matriz": 83.1,
+        "ecoNac": 83.1,
         "refNac": 8.9,
         "grpImp": 0,
-        "terNac": 6.5,
+        "terNac": 6.6,
         "terImp": 1.4
       },
       {
@@ -114,29 +114,40 @@
       },
       {
         "anio": 2024,
-        "kt": 759.4,
-        "grupo": 69.6,
-        "matriz": 63.7,
-        "ecoNac": 57.6,
+        "kt": 758.2,
+        "grupo": 69.7,
+        "matriz": 63.8,
+        "ecoNac": 57.7,
         "refNac": 5.9,
         "grpImp": 6.1,
-        "terNac": 8.5,
+        "terNac": 8.4,
         "terImp": 21.9
       },
       {
         "anio": 2025,
-        "kt": 377.5,
-        "grupo": 58.3,
-        "matriz": 52.9,
-        "ecoNac": 50.3,
-        "refNac": 5.4,
-        "grpImp": 2.6,
-        "terNac": 9.2,
-        "terImp": 32.5
+        "kt": 777.8,
+        "grupo": 52.9,
+        "matriz": 48.6,
+        "ecoNac": 45.8,
+        "refNac": 4.3,
+        "grpImp": 2.8,
+        "terNac": 8,
+        "terImp": 39.1
+      },
+      {
+        "anio": 2026,
+        "kt": 763.9,
+        "grupo": 38.9,
+        "matriz": 33.8,
+        "ecoNac": 32,
+        "refNac": 5.1,
+        "grpImp": 1.8,
+        "terNac": 5,
+        "terImp": 56.1
       }
     ],
-    "parcial": 2025,
-    "mesesParcial": 6,
+    "parcial": 2026,
+    "mesesParcial": 10,
     "fuente": "SSPD · SUI formato B1 (Origen del producto para consumo nacional), datos.gov.co dda6-rcne",
     "url": "https://www.datos.gov.co/d/dda6-rcne",
     "nota": "Reficar (NIT 900112515) se consolida dentro del Grupo Ecopetrol por ser filial 100%. \"matriz\" excluye Reficar."
