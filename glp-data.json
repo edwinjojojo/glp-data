@@ -1,9 +1,9 @@
 {
-  "updated": "2026-12-25T17:42:01.133Z",
+  "updated": "2026-12-25T18:28:05.377Z",
   "eco": {
-    "period": "JUL 15- AGO 14 DE 2026",
-    "interior": 961.5011979314163,
-    "reficar": 1408.5509216866328,
+    "period": "15 DIC 2026 - 14 ENE 2027",
+    "interior": 1802.7946031621836,
+    "reficar": 2062.6279923407055,
     "importado": null,
     "importadoNota": "Ecopetrol ya no publica la columna \"Precio Importado\" (la última fue DIC 15 2018- ENE 14 2019, 2.111,22 $/kg). El nivel vivo del importado se estima por paridad de importación (Mont Belvieu × TRM), no por esta hoja.",
     "importadoHist": {
@@ -11,9 +11,9 @@
       "kg": 2111.22
     },
     "capachos": {
-      "kg": 2259.34,
-      "gl": 4336.55,
-      "periodo": "1 AL 31 DE JULIO DEL 2026",
+      "kg": 2657.56,
+      "gl": 5100.88,
+      "periodo": "1 AL 31 DE DICIEMBRE DEL 2026",
       "regulado": false
     },
     "transporteImportado": {
@@ -25,11 +25,11 @@
       "apiay"
     ],
     "porFuente": {
-      "barranca": 961.5011979314163,
-      "reficar": 1408.5509216866328,
-      "dina": 961.5011979314163,
-      "cusiana": 961.5011979314163,
-      "cupiagua": 961.5011979314163
+      "barranca": 1802.7946031621836,
+      "reficar": 2062.6279923407055,
+      "dina": 1802.7946031621836,
+      "cusiana": 1802.7946031621836,
+      "cupiagua": 1802.7946031621836
     }
   },
   "part": {
