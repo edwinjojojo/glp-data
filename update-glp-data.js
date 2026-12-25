@@ -17,7 +17,10 @@ const fs = require('fs');
 const path = require('path');
 const XLSX = require('xlsx');
 
-const ECO_XLS = 'https://www.ecopetrol.com.co/wps/wcm/connect/d29a5ea7-3017-41b6-a3c7-91d9f09db257/PME-VPRECIOS+GLP+2019+-+2026.xls?MOD=AJPERES&CVID=pZcMRdF';
+/* La dirección de la hoja se lee de esta página en cada corrida. Fija en el código dejó el dato
+ * parado en JUL 15 - AGO 14 de 2026: Ecopetrol publicó la hoja con otro identificador y la
+ * dirección vieja siguió contestando 200 con el archivo viejo. */
+const ECO_PAGINA = 'https://www.ecopetrol.com.co/wps/portal/Home/multisitios/comercial/es/precios/precios-vigentes/precios-vigentes';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AutomatizacionesDigitales-GLP/1.0';
 
 const num = v => (typeof v === 'number' && isFinite(v)) ? v : null;
@@ -69,8 +72,16 @@ function importadoHistorico(wb) {
   return ultimo;
 }
 
+async function direccionDeLaHoja() {
+  const res = await fetch(ECO_PAGINA, { headers: { 'User-Agent': UA } });
+  if (!res.ok) throw new Error('Ecopetrol, página de precios vigentes HTTP ' + res.status);
+  const href = (await res.text()).match(/href="([^"]*PME-VPRECIOS\+GLP[^"]*\.xls[^"]*)"/i)?.[1];
+  if (!href) throw new Error('Ecopetrol: la página de precios vigentes ya no enlaza la hoja PME-VPRECIOS GLP');
+  return new URL(href.replace(/&amp;/g, '&'), ECO_PAGINA).href;
+}
+
 async function ecopetrol() {
-  const res = await fetch(ECO_XLS, { headers: { 'User-Agent': UA } });
+  const res = await fetch(await direccionDeLaHoja(), { headers: { 'User-Agent': UA } });
   if (!res.ok) throw new Error('Ecopetrol xls HTTP ' + res.status);
   const buf = Buffer.from(await res.arrayBuffer());
   const wb = XLSX.read(buf, { type: 'buffer' });
@@ -224,7 +235,11 @@ async function brent() {
     console.log('  Transporte importado→Barranca:', out.eco.transporteImportado ? out.eco.transporteImportado.kg + ' $/kg' : '(no publicado)');
     console.log('  Importado:', out.eco.importado ?? '(columna descontinuada; último ' + (out.eco.importadoHist ? out.eco.importadoHist.kg + ' $/kg en ' + out.eco.importadoHist.periodo : 'n/d') + ')');
     if (out.eco.sinVentas.length) console.log('  Sin ventas este período:', out.eco.sinVentas.join(', '));
-  } catch (e) { console.error('Ecopetrol FALLÓ:', e.message); out.ecoError = e.message; }
+  } catch (e) {
+    console.error('Ecopetrol FALLÓ:', e.message);
+    out.ecoError = e.message;
+    process.exitCode = 1;   // la corrida sale en rojo y no publica: queda el último dato bueno
+  }
   try {
     out.part = await participacion();
     const s = out.part.serie;
