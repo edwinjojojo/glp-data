@@ -7,6 +7,7 @@
  *  - GLP Capachos: precio LIBRE (no regulado) publicado en la misma hoja      [SIN LLAVE]
  *  - Transporte del producto importado hasta Barranca: nota al pie de la hoja [SIN LLAVE]
  *  - Mont Belvieu propano/butano y Brent: EIA API v2  [OPCIONAL: EIA_API_KEY de los Secrets]
+ *    y, si la EIA no contesta, las mismas dos series en FRED            [SIN LLAVE]
  *
  * OJO — "Precio Importado": Ecopetrol dejó de publicar esa columna. La última hoja que la trae
  * es "DIC 15 2018- ENE 14 2019". No es un fallo del parser: la fuente cambió. Se reporta el
@@ -210,24 +211,40 @@ async function eia(serie, etiqueta) {
     if (!r.ok) throw new Error('EIA HTTP ' + r.status);
     const row = (await r.json())?.response?.data?.[0];
     const v = num(parseFloat(row?.value));
-    return v == null ? null : { valor: v, date: row.period };
+    return v == null ? null : { valor: v, date: row.period, fuente: 'EIA' };
   } catch (e) { console.error(etiqueta + ' EIA:', e.message); return null; }
 }
 
+/* FRED (Reserva Federal de San Luis) republica las series diarias de la EIA sin llave. Entró cuando la EIA empezó a
+ * contestar 403 el 19-dic-2026. Sin User-Agent a propósito: con uno de navegador FRED cuelga la conexión. */
+async function fred(serie, etiqueta) {
+  const desde = new Date(Date.now() - 45 * 864e5).toISOString().slice(0, 10);
+  try {
+    const r = await fetch(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${serie}&cosd=${desde}`, { signal: AbortSignal.timeout(30000) });
+    if (!r.ok) throw new Error('FRED HTTP ' + r.status);
+    const filas = (await r.text()).trim().split(/\r?\n/).slice(1).map(l => l.split(','));
+    const ult = filas.filter(f => isFinite(parseFloat(f[1]))).pop();   // los festivos vienen vacíos
+    if (!ult) throw new Error('FRED contestó sin datos');
+    return { valor: parseFloat(ult[1]), date: ult[0], fuente: 'EIA vía FRED' };
+  } catch (e) { console.error(etiqueta + ' FRED:', e.message); return null; }
+}
+
 async function montBelvieu() {
-  const d = await eia('EER_EPLLPA_PF4_Y44MB_DPG', 'MB');
+  const d = await eia('EER_EPLLPA_PF4_Y44MB_DPG', 'MB') || await fred('DPROPANEMBTX', 'MB');
   if (!d) return null;
-  return { propano: +d.valor.toFixed(3), butano: +(d.valor * 1.18).toFixed(3), date: d.date, fuente: 'EIA (butano ≈ propano×1,18)' };
+  return { propano: +d.valor.toFixed(3), butano: +(d.valor * 1.18).toFixed(3), date: d.date, fuente: d.fuente + ' (butano ≈ propano×1,18)' };
 }
 
 async function brent() {
-  const d = await eia('RBRTE', 'Brent');                            // Colombia exporta crudo → Brent↑ tiende a TRM↓
+  const d = await eia('RBRTE', 'Brent') || await fred('DCOILBRENTEU', 'Brent');                            // Colombia exporta crudo → Brent↑ tiende a TRM↓
   if (!d) return null;
-  return { usd_bbl: r2(d.valor), date: d.date, fuente: 'EIA (Europe Brent Spot, RBRTE)' };
+  return { usd_bbl: r2(d.valor), date: d.date, fuente: d.fuente + ' (Europe Brent Spot, RBRTE)' };
 }
 
 (async () => {
   const out = { updated: new Date().toISOString() };
+  const dest = path.join(__dirname, 'glp-data.json');
+  const previo = JSON.parse(fs.readFileSync(dest, 'utf8'));
   try {
     out.eco = await ecopetrol();
     console.log('Ecopetrol OK:', out.eco.period, 'interior', out.eco.interior, 'reficar', out.eco.reficar);
@@ -247,12 +264,12 @@ async function brent() {
       'Grupo Ecopetrol ' + s[0].anio + ' ' + s[0].grupo + '% → ' + s[s.length - 1].anio + ' ' + s[s.length - 1].grupo + '%',
       '| terceros importadores ' + s[0].terImp + '% → ' + s[s.length - 1].terImp + '%');
   } catch (e) { console.error('Participación FALLÓ:', e.message); out.partError = e.message; }
-  out.mb = await montBelvieu();
-  console.log('MB:', out.mb ? `${out.mb.propano}/${out.mb.butano} @ ${out.mb.date}` : '(sin llave EIA — omitido)');
-  out.brent = await brent();
-  console.log('Brent:', out.brent ? `${out.brent.usd_bbl} @ ${out.brent.date}` : '(sin llave EIA — omitido)');
+  // Si ninguna de las dos vías contesta queda el último dato bueno, con su fecha: la página muestra la antigüedad.
+  out.mb = await montBelvieu() || previo.mb || null;
+  console.log('MB:', out.mb ? `${out.mb.propano}/${out.mb.butano} @ ${out.mb.date} · ${out.mb.fuente}` : '(sin dato)');
+  out.brent = await brent() || previo.brent || null;
+  console.log('Brent:', out.brent ? `${out.brent.usd_bbl} @ ${out.brent.date} · ${out.brent.fuente}` : '(sin dato)');
 
-  const dest = path.join(__dirname, 'glp-data.json');
   fs.writeFileSync(dest, JSON.stringify(out, null, 2) + '\n');
   console.log('Escrito', dest);
 })();

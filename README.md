@@ -1,7 +1,7 @@
 # glp-data
 
 Datos del **precio del GLP en Colombia**, refrescados a diario por GitHub Actions.
-Consumidos por la herramienta en vivo **https://digiautom.com/glp** — Automatizaciones Digitales.
+Consumidos por la herramienta en vivo **https://energia-colombia.web.app/glp** — Automatizaciones Digitales.
 
 ## Qué contiene
 
@@ -10,7 +10,7 @@ Consumidos por la herramienta en vivo **https://digiautom.com/glp** — Automati
     publicación oficial que Ecopetrol publica abiertamente en su web (PME-VPRECIOS, `.xls`,
     sin credenciales ni registro).
   - **Mont Belvieu** (propano/butano) desde la API v2 de la EIA de Estados Unidos, solo si
-    existe el secret `EIA_API_KEY`; si no, ese bloque se omite.
+    existe el secret `EIA_API_KEY`; si la EIA no contesta, la misma serie desde FRED, sin llave.
 - `update-glp-data.js` — el refrescador. Es el único que hace red: descarga esas dos fuentes
   y nada más.
 
