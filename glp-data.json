@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29T18:47:35.507Z",
+  "updated": "2026-12-30T18:24:51.451Z",
   "eco": {
     "period": "15 DIC 2026 - 14 ENE 2027",
     "interior": 1802.7946031621836,
@@ -153,14 +153,14 @@
     "nota": "Reficar (NIT 900112515) se consolida dentro del Grupo Ecopetrol por ser filial 100%. \"matriz\" excluye Reficar."
   },
   "mb": {
-    "propano": 1.13,
-    "butano": 1.333,
-    "date": "2026-12-22",
+    "propano": 1.095,
+    "butano": 1.292,
+    "date": "2026-12-29",
     "fuente": "EIA vía FRED (butano ≈ propano×1,18)"
   },
   "brent": {
-    "usd_bbl": 93.05,
-    "date": "2026-12-22",
+    "usd_bbl": 88.09,
+    "date": "2026-12-29",
     "fuente": "EIA vía FRED (Europe Brent Spot, RBRTE)"
   }
 }
